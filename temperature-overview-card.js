@@ -1,7 +1,7 @@
 // Temperature Overview Card
 // Every room's temperature and humidity in one card: tiles in wide columns,
 // a compact list on phones, 24-hour lines, change per hour and hot alerts.
-const TOC_VERSION = "1.0.0";
+const TOC_VERSION = "1.1.0";
 console.info(`%c TEMPERATURE-OVERVIEW-CARD %c v${TOC_VERSION} `, "color:#fff;background:#f26b2a;font-weight:bold", "color:#f26b2a;background:#fff;font-weight:bold");
 
 const TOC_BANDS = [[16, "#3d7fd9"], [20, "#5fb7c9"], [25, "#2e9d5b"], [28, "#f0a400"], [32, "#f26b2a"], [Infinity, "#e5533d"]];
@@ -110,15 +110,15 @@ class TemperatureOverviewCard extends HTMLElement {
       .scale i{flex:1;height:5px;border-radius:3px;background:linear-gradient(90deg,#3d7fd9 0%,#5fb7c9 25%,#2e9d5b 45%,#f0a400 65%,#f26b2a 80%,#e5533d 100%)}
       [hidden]{display:none!important}
       @container (max-width:440px){
-        .grid{grid-template-columns:1fr;gap:0}
-        .tile{display:grid;grid-template-columns:28px minmax(0,1fr) 64px 62px;grid-template-areas:"ic nm sp v" "ic h sp tr";align-items:center;column-gap:10px;
+ha-card.auto .grid{grid-template-columns:1fr;gap:0}
+ha-card.auto .tile{display:grid;grid-template-columns:28px minmax(0,1fr) 64px 62px;grid-template-areas:"ic nm sp v" "ic h sp tr";align-items:center;column-gap:10px;
           background:none;border-radius:0;padding:9px 0;border-top:1px solid var(--divider-color,#eef0f2);overflow:visible}
-        .tile:first-child{border-top:0}
-        .top,.row{display:contents}
-        .ic{grid-area:ic}.nm{grid-area:nm;font-size:14px}.h{grid-area:h;margin:0}
-        .v{grid-area:v;text-align:right;font-size:20px}.tr{grid-area:tr;text-align:right}
-        .sp{grid-area:sp;position:static;height:26px}
-        .badge{position:static;grid-area:nm;justify-self:end;margin-right:4px}
+ha-card.auto .tile:first-child{border-top:0}
+ha-card.auto .top,ha-card.auto .row{display:contents}
+ha-card.auto .ic{grid-area:ic}ha-card.auto .nm{grid-area:nm;font-size:14px}ha-card.auto .h{grid-area:h;margin:0}
+ha-card.auto .v{grid-area:v;text-align:right;font-size:20px}ha-card.auto .tr{grid-area:tr;text-align:right}
+ha-card.auto .sp{grid-area:sp;position:static;height:26px}
+ha-card.auto .badge{position:static;grid-area:nm;justify-self:end;margin-right:4px}
       }
     </style>
     <ha-card>
@@ -131,6 +131,7 @@ class TemperatureOverviewCard extends HTMLElement {
     const $ = (id) => root.getElementById(id);
     this._$ = $;
     $("title").textContent = this._config.title || "Temperatures";
+    root.querySelector("ha-card").className = this._config.layout === "tiles" ? "tiles" : "auto";
     const h = Math.max(1, this._config.hours || 24);
     $("span").textContent = `Last ${h} h`;
     $("sum").hidden = this._config.show_summary === false;
@@ -210,7 +211,7 @@ const TOC_ROOM_SCHEMA = [
   ] },
 ];
 const TOC_LABELS = {
-  title: "Title", hours: "History (hours)", show_summary: "Show summary", show_scale: "Show colour scale",
+  title: "Title", hours: "History (hours)", layout: "Layout", show_summary: "Show summary", show_scale: "Show colour scale",
   name: "Name", icon: "Icon", temperature: "Temperature sensor", humidity: "Humidity sensor", hot: "Hot alert at", cold: "Cold alert at",
   outside: "This is outside", exclude: "Leave out of inside average",
 };
@@ -235,8 +236,9 @@ class TemperatureOverviewCardEditor extends HTMLElement {
     const top = document.createElement("ha-form");
     top.computeLabel = (s) => TOC_LABELS[s.name] || s.name;
     top.schema = [{ name: "title", selector: { text: {} } }, { name: "hours", selector: { number: { mode: "box", min: 1, max: 168 } } },
+      { name: "layout", selector: { select: { mode: "dropdown", options: [{ value: "auto", label: "Tiles, list on narrow columns" }, { value: "tiles", label: "Always tiles" }] } } },
       { name: "", type: "grid", schema: [{ name: "show_summary", selector: { boolean: {} } }, { name: "show_scale", selector: { boolean: {} } }] }];
-    top.data = { hours: 24, show_summary: true, show_scale: true, ...this._config };
+    top.data = { hours: 24, layout: "auto", show_summary: true, show_scale: true, ...this._config };
     top.hass = this._hass;
     top.addEventListener("value-changed", (e) => { this._config = { ...this._config, ...e.detail.value }; this._emit(); });
     this.appendChild(top);

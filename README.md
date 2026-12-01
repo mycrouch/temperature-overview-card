@@ -8,7 +8,7 @@ A Home Assistant Lovelace card that shows every room's temperature and humidity 
 
 ## Features
 
-- **Adapts to the column.** Tiles (as many across as fit) when there's room; a one-line-per-room list below 440 px wide. It uses container queries, so it responds to the card's own width, not the screen's.
+- **Adapts to the column.** Tiles (as many across as fit) when there's room; a one-line-per-room list below 440 px wide. Set `layout: tiles` to keep tiles everywhere. It uses container queries, so it responds to the card's own width, not the screen's.
 - **24-hour lines.** Each room has a line of its recent temperature from the recorder's long-term statistics (5-minute means), tinted to match.
 - **Change per hour.** Rising, falling or steady, worked out from the last hour of history.
 - **Colour by temperature.** Each room's icon and line run from blue (cold) through green to orange and red (hot), with an optional scale bar.
@@ -36,6 +36,7 @@ Copy `temperature-overview-card.js` to `/config/www/` and add it as a dashboard 
 type: custom:temperature-overview-card
 title: Temperatures
 hours: 24            # history window for the lines and change per hour
+layout: auto         # auto (tiles, list below 440 px) or tiles (always tiles)
 show_summary: true
 show_scale: true
 rooms:
